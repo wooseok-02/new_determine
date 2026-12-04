@@ -24,7 +24,7 @@
 0/25개 작업 완료
 
 ## 1단계 — 공통 기반 구성
-- [ ] Pydantic 데이터 스키마 정의
+- [O] Pydantic 데이터 스키마 정의
 - [ ] NewsState 및 ClaimState 정의
 - [ ] LLM 및 Tavily API 환경 설정
 

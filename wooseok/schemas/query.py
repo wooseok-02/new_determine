@@ -1,5 +1,7 @@
 from typing import Literal
+
 from pydantic import BaseModel, Field
+
 
 # 하나의 쿼리에 대한 요청 스키마
 class SearchQuery(BaseModel):

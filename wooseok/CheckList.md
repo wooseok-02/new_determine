@@ -25,8 +25,8 @@
 
 ## 1단계 — 공통 기반 구성
 - [O] Pydantic 데이터 스키마 정의
-- [ ] NewsState 및 ClaimState 정의
-- [ ] LLM 및 Tavily API 환경 설정
+- [O] NewsState 및 ClaimState 정의
+- [O] LLM 및 Tavily API 환경 설정
 
 ## 2단계 — 핵심 AI 함수 구현
 - [ ] 검증 주장 추출

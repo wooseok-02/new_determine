@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import requests
 
-from taegu import test_collector
+from taegu.test import test_collector
 from taegu.core.config import (
     CATEGORY_LABELS,
     GNEWS_TOP_HEADLINES_URL,

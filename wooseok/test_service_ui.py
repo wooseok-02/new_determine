@@ -68,7 +68,7 @@ class UiTests(unittest.TestCase):
             for status in statuses
         ]})
         render_insights(ui, result)
-        for label in ("근거로 확인", "허위·왜곡", "확인 불가"):
+        for label in ("근거로 확인", "근거와 불일치", "확인 불가"):
             self.assertTrue(any(label in str(args) for _, args, _ in ui.events))
         self.assertTrue(ui.has("caption", "뉴스 전체"))
         render_insights(ui, None)

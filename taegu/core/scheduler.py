@@ -13,6 +13,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from taegu.core.config import NewsCategory
 from taegu.core.storage import BriefingStore
 from taegu.recommendation.collector import _as_utc
+from taegu.recommendation.embedding import NewsEmbeddingError
 from taegu.schemas.news import News, _parse_category
 
 _SEOUL = ZoneInfo("Asia/Seoul")
@@ -181,6 +182,12 @@ class BriefingScheduler:
                 scheduled_at.astimezone(timezone.utc),
             )
             self._store.save(scheduled_at, articles)
+        except NewsEmbeddingError as error:
+            # 임베딩 모듈이 원본 요청과 응답을 제외해 만든 메시지만 기록한다.
+            logger.error(
+                "브리핑 실행 실패 (%s, %s): %s",
+                scheduled_at.isoformat(), type(error).__name__, error,
+            )
         except Exception as error:
             logger.error(
                 "브리핑 실행 실패 (%s, %s)",

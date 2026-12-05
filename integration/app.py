@@ -1,13 +1,31 @@
 """뉴스 추천, 예약 브리핑과 검증을 연결하는 Streamlit 진입점."""
 
+import atexit
+import hashlib
+import json
+import os
+import platform
+import subprocess
 import sys
+import tempfile
 from collections import Counter
 from datetime import datetime, time, timedelta
 from functools import partial
 from pathlib import Path
+from time import monotonic, sleep
 from typing import cast
 
+import requests
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
+
+# Cloud Secrets를 A의 환경변수 설정이 import되기 전에 읽는다.
+if sys.platform == "linux":
+    try:
+        st.secrets.get("STREAMLIT_CLOUD_OLLAMA")
+    except StreamlitSecretNotFoundError as error:
+        if error.error_id != "no-secrets-found":
+            raise RuntimeError("Streamlit Secrets 설정을 읽을 수 없습니다.") from None
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 # B의 패키지들은 기존 절대 import 이름(core, schemas, services)으로 로드한다.
@@ -21,6 +39,7 @@ from taegu.core import config
 from taegu.core.config import CATEGORY_LABELS, NewsCategory
 from taegu.core.scheduler import BriefingScheduler
 from taegu.core.storage import BriefingStore
+from taegu.recommendation.embedding import NewsEmbeddingError
 from taegu.recommendation.pipeline import recommend_categories
 from taegu.schemas.news import News
 
@@ -28,6 +47,13 @@ from schemas.news import News as BNews
 from schemas.verification import NewsVerificationResult
 from services.news_service import get_or_verify_news
 from services.store import MemoryStore
+
+OLLAMA_RELEASE = "v0.40.21"
+OLLAMA_SHA256 = {
+    "amd64": "cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b",
+    "arm64": "3c1ea88ea926ff2996ded5d2062a4fca3cccde198b2b3997603b10d121a8be67",
+}
+OLLAMA_API = "http://localhost:11434/api"
 
 PAGES = ("뉴스 브리핑", "사용자 설정", "알림", "보관함", "개발자 모드")
 VERDICTS = {
@@ -80,6 +106,181 @@ EDITORIAL_STYLE = """
 """
 
 
+def _run_ollama_command(stage: str, command: list[str], timeout: int) -> None:
+    try:
+        subprocess.run(
+            command, check=True, timeout=timeout, stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+    except subprocess.TimeoutExpired:
+        raise NewsEmbeddingError(f"Ollama {stage} 시간 초과 ({timeout}초)") from None
+    except subprocess.CalledProcessError as error:
+        raise NewsEmbeddingError(
+            f"Ollama {stage} 실패 ({command[0]} 종료 코드 {error.returncode})"
+        ) from None
+    except OSError as error:
+        raise NewsEmbeddingError(
+            f"Ollama {stage} 실패 ({command[0]} 실행 오류 {error.errno})"
+        ) from None
+
+
+def _install_ollama(cache: Path, install: Path) -> None:
+    arch = {"x86_64": "amd64", "aarch64": "arm64"}.get(platform.machine())
+    if arch is None:
+        raise NewsEmbeddingError("Ollama 설치 실패 (지원하지 않는 Linux 아키텍처)")
+    release_url = f"https://github.com/ollama/ollama/releases/download/{OLLAMA_RELEASE}"
+    filename = f"ollama-linux-{arch}.tar.zst"
+    with tempfile.TemporaryDirectory(dir=cache) as staging:
+        archive = Path(staging) / filename
+        extracted = Path(staging) / "install"
+        extracted.mkdir()
+        _run_ollama_command(
+            "설치 파일 다운로드",
+            ["curl", "--fail", "--silent", "--location", "--output",
+             str(archive), f"{release_url}/{filename}"],
+            timeout=300,
+        )
+        with archive.open("rb") as source:
+            checksum = hashlib.file_digest(source, "sha256").hexdigest()
+        if checksum != OLLAMA_SHA256[arch]:
+            raise NewsEmbeddingError("Ollama 설치 실패 (SHA-256 불일치)")
+        _run_ollama_command(
+            "설치 파일 압축 해제",
+            ["tar", "--zstd", "-xf", str(archive), "-C", str(extracted)],
+            timeout=180,
+        )
+        if not (extracted / "bin" / "ollama").is_file():
+            raise NewsEmbeddingError("Ollama 설치 실패 (실행 파일 누락)")
+        extracted.replace(install)
+
+
+def _ollama_models(session: requests.Session) -> set[str] | None:
+    try:
+        response = session.get(f"{OLLAMA_API}/tags", timeout=2)
+        response.raise_for_status()
+        return {model["name"] for model in response.json()["models"]}
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return None
+
+
+def _stop_ollama(process: subprocess.Popen) -> None:
+    if process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
+
+
+def _start_ollama(binary: Path, models_dir: Path, session: requests.Session) -> set[str]:
+    env = os.environ.copy()
+    for key in ("GNEWS_API_KEY", "OPENAI_API_KEY", "TAVILY_API_KEY"):
+        env.pop(key, None)
+    env.update(
+        OLLAMA_HOST="127.0.0.1:11434",
+        OLLAMA_MODELS=str(models_dir),
+        OLLAMA_NO_CLOUD="1",
+    )
+    try:
+        process = subprocess.Popen(
+            [str(binary), "serve"], env=env, stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+    except OSError as error:
+        raise NewsEmbeddingError(f"Ollama 서버 시작 실패 (실행 오류 {error.errno})") from None
+
+    deadline = monotonic() + 35
+    while monotonic() < deadline:
+        if (status := process.poll()) is not None:
+            raise NewsEmbeddingError(f"Ollama 서버 시작 실패 (종료 코드 {status})")
+        if (models := _ollama_models(session)) is not None:
+            atexit.register(_stop_ollama, process)
+            return models
+        sleep(0.5)
+    _stop_ollama(process)
+    raise NewsEmbeddingError("Ollama 서버 준비 시간 초과 (35초)")
+
+
+def _load_ollama_model(session: requests.Session) -> None:
+    # 빈 입력은 임베딩 생성 없이 모델을 로드한다.
+    try:
+        response = session.post(
+            config.OLLAMA_EMBED_URL,
+            json={
+                "model": config.EMBEDDING_MODEL,
+                "input": [],
+                "options": {"num_ctx": config.EMBEDDING_NUM_CTX},
+                "truncate": True,
+            },
+            timeout=config.EMBEDDING_TIMEOUT,
+            allow_redirects=False,
+        )
+    except requests.Timeout:
+        raise NewsEmbeddingError("Ollama 모델 로딩 시간 초과") from None
+    except requests.RequestException:
+        raise NewsEmbeddingError("Ollama 모델 로딩 요청 중 연결 오류") from None
+    if response.status_code != 200:
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = None
+        detail = payload.get("error") if isinstance(payload, dict) else None
+        reason = ""
+        if isinstance(detail, str):
+            message = detail.lower()
+            if any(phrase in message for phrase in (
+                "out of memory", "not enough memory", "more system memory",
+            )):
+                reason = ", 메모리 부족"
+        raise NewsEmbeddingError(f"Ollama 모델 로딩 실패 (HTTP {response.status_code}{reason})")
+
+
+def _ensure_cloud_ollama() -> None:
+    """첫 Cloud 브리핑에서 Ollama를 준비하고 이후에는 로컬 서버를 재사용한다."""
+    if sys.platform != "linux" or os.getenv("STREAMLIT_CLOUD_OLLAMA") != "1":
+        return
+
+    import fcntl
+
+    cache = Path.home() / ".cache" / "daily-brief-ollama"
+    install = cache / OLLAMA_RELEASE
+    binary = install / "bin" / "ollama"
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+        with (cache / "bootstrap.lock").open("a") as lock, requests.Session() as session:
+            # rerun 또는 다른 프로세스에서 설치와 실행이 겹치지 않도록 한다.
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise NewsEmbeddingError("Ollama 초기화가 이미 실행 중입니다") from None
+            session.trust_env = False
+            models = _ollama_models(session)
+            if models is None:
+                if not binary.is_file():
+                    _install_ollama(cache, install)
+                models = _start_ollama(binary, cache / "models", session)
+                started_server = True
+            else:
+                started_server = False
+            missing_model = config.EMBEDDING_MODEL not in models
+            if missing_model:
+                _run_ollama_command(
+                    "모델 다운로드",
+                    ["curl", "--noproxy", "*", "--fail", "--silent",
+                     "--header", "Content-Type: application/json", "--data",
+                     json.dumps({"model": config.EMBEDDING_MODEL, "stream": False}),
+                     f"{OLLAMA_API}/pull"],
+                    timeout=900,
+                )
+                if config.EMBEDDING_MODEL not in (_ollama_models(session) or set()):
+                    raise NewsEmbeddingError("Ollama 모델 다운로드 실패 (모델 목록에 없음)")
+            if started_server or missing_model:
+                _load_ollama_model(session)
+    except OSError as error:
+        raise NewsEmbeddingError(f"Ollama 초기화 파일 접근 실패 (오류 {error.errno})") from None
+
+
 def recommend_and_store(
     categories: list[str | NewsCategory],
     start_at: datetime,
@@ -88,6 +289,7 @@ def recommend_and_store(
     store: MemoryStore,
 ) -> list[News]:
     """추천 기사를 B 저장소에 연결하고 A의 브리핑 결과를 반환한다."""
+    _ensure_cloud_ollama()
     articles = recommend_categories(categories, start_at, end_at)
     converted = [
         BNews.model_validate(article.model_dump(mode="json"))

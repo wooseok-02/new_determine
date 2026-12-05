@@ -1,0 +1,8 @@
+requests
+python-dotenv
+pydantic==2.14.4
+APScheduler==3.11.3
+streamlit==1.68.0
+langchain-openai
+tavily-python
+langgraph

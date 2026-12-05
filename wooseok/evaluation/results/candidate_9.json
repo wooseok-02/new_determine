@@ -1,0 +1,250 @@
+{
+  "dataset": "fever_dev_30.jsonl",
+  "prompt_variant": "evaluation/prompts/candidate",
+  "max_search_results": 8,
+  "model": "gpt-5-mini",
+  "measured_at_utc": "2026-12-05T12:00:06.281049+00:00",
+  "summary": {
+    "classification": {
+      "n": 9,
+      "accuracy": 0.6666666666666666,
+      "macro_f1": 0.6571428571428571,
+      "errors": 0,
+      "per_class": {
+        "supported": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3
+        },
+        "contradicted": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1": 0.5714285714285715,
+          "support": 3
+        },
+        "unverified": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1": 0.4,
+          "support": 3
+        }
+      }
+    },
+    "citations": 14,
+    "citation_exact_rate": 1.0,
+    "gold_page_citation_rate": 0.3,
+    "gold_page_retrieval_rate": 0.5,
+    "elapsed_seconds_total": 535.873,
+    "elapsed_seconds_mean": 59.54144444444445,
+    "elapsed_seconds_p50": 41.954,
+    "elapsed_seconds_p95": 111.935,
+    "tavily_searches_total": 24,
+    "input_tokens_total": 52834,
+    "output_tokens_total": 43549,
+    "priced_cases": 9,
+    "total_paygo_usd_for_priced_cases": 0.2923065
+  },
+  "rows": [
+    {
+      "id": "18565",
+      "gold": "supported",
+      "gold_pages": [
+        "I_Kissed_a_Girl"
+      ],
+      "predicted": "supported",
+      "error_type": null,
+      "elapsed_seconds": 38.79,
+      "input_tokens": 4521,
+      "output_tokens": 3730,
+      "tavily_searches": 2,
+      "gold_page_retrieved": true,
+      "citations": 2,
+      "exact_matches": 2,
+      "gold_page_matches": 1,
+      "estimated_cost": {
+        "openai_usd": 0.00859025,
+        "tavily_paygo_usd": 0.016,
+        "total_paygo_usd": 0.02459025
+      }
+    },
+    {
+      "id": "64226",
+      "gold": "contradicted",
+      "gold_pages": [
+        "Aparshakti_Khurana"
+      ],
+      "predicted": "contradicted",
+      "error_type": null,
+      "elapsed_seconds": 41.954,
+      "input_tokens": 3972,
+      "output_tokens": 3716,
+      "tavily_searches": 2,
+      "gold_page_retrieved": false,
+      "citations": 2,
+      "exact_matches": 2,
+      "gold_page_matches": 0,
+      "estimated_cost": {
+        "openai_usd": 0.008425,
+        "tavily_paygo_usd": 0.016,
+        "total_paygo_usd": 0.024425000000000002
+      }
+    },
+    {
+      "id": "200276",
+      "gold": "unverified",
+      "gold_pages": [],
+      "predicted": "contradicted",
+      "error_type": null,
+      "elapsed_seconds": 111.935,
+      "input_tokens": 11011,
+      "output_tokens": 9895,
+      "tavily_searches": 4,
+      "gold_page_retrieved": false,
+      "citations": 2,
+      "exact_matches": 2,
+      "gold_page_matches": 0,
+      "estimated_cost": {
+        "openai_usd": 0.02254275,
+        "tavily_paygo_usd": 0.032,
+        "total_paygo_usd": 0.05454275
+      }
+    },
+    {
+      "id": "71120",
+      "gold": "supported",
+      "gold_pages": [
+        "Netscape_Navigator"
+      ],
+      "predicted": "supported",
+      "error_type": null,
+      "elapsed_seconds": 39.115,
+      "input_tokens": 3802,
+      "output_tokens": 3002,
+      "tavily_searches": 2,
+      "gold_page_retrieved": true,
+      "citations": 2,
+      "exact_matches": 2,
+      "gold_page_matches": 1,
+      "estimated_cost": {
+        "openai_usd": 0.0069545,
+        "tavily_paygo_usd": 0.016,
+        "total_paygo_usd": 0.0229545
+      }
+    },
+    {
+      "id": "85004",
+      "gold": "contradicted",
+      "gold_pages": [
+        "Basildon"
+      ],
+      "predicted": "contradicted",
+      "error_type": null,
+      "elapsed_seconds": 38.187,
+      "input_tokens": 3725,
+      "output_tokens": 3005,
+      "tavily_searches": 2,
+      "gold_page_retrieved": false,
+      "citations": 2,
+      "exact_matches": 2,
+      "gold_page_matches": 0,
+      "estimated_cost": {
+        "openai_usd": 0.00694125,
+        "tavily_paygo_usd": 0.016,
+        "total_paygo_usd": 0.02294125
+      }
+    },
+    {
+      "id": "105721",
+      "gold": "unverified",
+      "gold_pages": [],
+      "predicted": "unverified",
+      "error_type": null,
+      "elapsed_seconds": 93.257,
+      "input_tokens": 8891,
+      "output_tokens": 7685,
+      "tavily_searches": 4,
+      "gold_page_retrieved": false,
+      "citations": 0,
+      "exact_matches": 0,
+      "gold_page_matches": 0,
+      "estimated_cost": {
+        "openai_usd": 0.01759275,
+        "tavily_paygo_usd": 0.032,
+        "total_paygo_usd": 0.049592750000000005
+      }
+    },
+    {
+      "id": "86387",
+      "gold": "supported",
+      "gold_pages": [
+        "Fuller_House_-LRB-TV_series-RRB-"
+      ],
+      "predicted": "supported",
+      "error_type": null,
+      "elapsed_seconds": 40.655,
+      "input_tokens": 4219,
+      "output_tokens": 2918,
+      "tavily_searches": 2,
+      "gold_page_retrieved": true,
+      "citations": 2,
+      "exact_matches": 2,
+      "gold_page_matches": 1,
+      "estimated_cost": {
+        "openai_usd": 0.00689075,
+        "tavily_paygo_usd": 0.016,
+        "total_paygo_usd": 0.02289075
+      }
+    },
+    {
+      "id": "101176",
+      "gold": "contradicted",
+      "gold_pages": [
+        "I_Want_to_Know_What_Love_Is"
+      ],
+      "predicted": "unverified",
+      "error_type": null,
+      "elapsed_seconds": 83.636,
+      "input_tokens": 8464,
+      "output_tokens": 5926,
+      "tavily_searches": 4,
+      "gold_page_retrieved": false,
+      "citations": 0,
+      "exact_matches": 0,
+      "gold_page_matches": 0,
+      "estimated_cost": {
+        "openai_usd": 0.013968,
+        "tavily_paygo_usd": 0.032,
+        "total_paygo_usd": 0.045968
+      }
+    },
+    {
+      "id": "138103",
+      "gold": "unverified",
+      "gold_pages": [],
+      "predicted": "contradicted",
+      "error_type": null,
+      "elapsed_seconds": 48.344,
+      "input_tokens": 4229,
+      "output_tokens": 3672,
+      "tavily_searches": 2,
+      "gold_page_retrieved": false,
+      "citations": 2,
+      "exact_matches": 2,
+      "gold_page_matches": 0,
+      "estimated_cost": {
+        "openai_usd": 0.00840125,
+        "tavily_paygo_usd": 0.016,
+        "total_paygo_usd": 0.02440125
+      }
+    }
+  ],
+  "notes": [
+    "FEVER 2018 labels refer to a fixed Wikipedia corpus; current web search can differ.",
+    "Quote exactness is mechanical and does not establish semantic support.",
+    "Cost is a standard-rate pay-as-you-go equivalent, not an invoice."
+  ],
+  "completed_cases": 9,
+  "planned_cases": 9,
+  "run_status": "complete"
+}

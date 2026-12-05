@@ -1,11 +1,11 @@
-from pydantic import ValidationError
-
 import os
 import sys
 
+from pydantic import ValidationError
+
 sys.path.append(os.path.dirname(os.path.abspath(os.path.dirname(__file__))))
 
-from taegu.schemas.news import News
+from schemas.news import News
 from schemas.verification import LLMVerificationResult
 
 

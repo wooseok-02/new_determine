@@ -1,1 +1,6 @@
 pydantic>=2,<3
+langchain-openai
+tavily-python
+python-dotenv
+langgraph
+streamlit

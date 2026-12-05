@@ -25,25 +25,25 @@
 
 ## 1단계 — 공통 기반 구성
 - [O] Pydantic 데이터 스키마 정의
-- [ ] NewsState 및 ClaimState 정의
-- [ ] LLM 및 Tavily API 환경 설정
+- [O] NewsState 및 ClaimState 정의
+- [O] LLM 및 Tavily API 환경 설정
 
 ## 2단계 — 핵심 AI 함수 구현
-- [ ] 검증 주장 추출
-- [ ] 검색 쿼리 생성
-- [ ] Function Calling 및 Tavily 검색
-- [ ] 근거 데이터 정제
-- [ ] RAG 기반 LLM 검증
-- [ ] 규칙 기반 유효성 검사
-- [ ] 최종 검증 결과 구성
+- [O] 검증 주장 추출
+- [O] 검색 쿼리 생성
+- [O] Function Calling 및 Tavily 검색
+- [O] 근거 데이터 정제
+- [O] RAG 기반 LLM 검증
+- [O] 규칙 기반 유효성 검사
+- [O] 최종 검증 결과 구성
 
 ## 3단계 — LangGraph 통합
-- [ ] Node 구현
-- [ ] 주장 검증 Subgraph 구성
-- [ ] 뉴스 검증 메인 Graph 구성
-- [ ] 조건 분기 구현
-- [ ] 재검색 및 재검증 구현
-- [ ] 전체 파이프라인 통합 테스트
+- [O] Node 구현
+- [O] 주장 검증 Subgraph 구성
+- [O] 뉴스 검증 메인 Graph 구성
+- [O] 조건 분기 구현
+- [O] 재검색 및 재검증 구현
+- [O] 전체 파이프라인 통합 테스트
 
 ## 4단계 — 서비스 기능 구현
 - [ ] 검증 결과 저장 연동

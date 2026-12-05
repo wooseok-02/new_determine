@@ -53,7 +53,7 @@ class EmbedNewsTests(unittest.TestCase):
                     "다른 기사 제목\n\n다른 기사 본문",
                 ],
                 "options": {"num_ctx": 8192},
-                "truncate": False,
+                "truncate": True,
             },
             timeout=300,
             allow_redirects=False,

@@ -8,7 +8,7 @@ from services.store import MemoryStore, get_store
 
 STATUS_LABELS = {
     "supported": "근거로 확인",
-    "contradicted": "허위·왜곡",
+    "contradicted": "근거와 불일치",
     "unverified": "확인 불가",
 }
 

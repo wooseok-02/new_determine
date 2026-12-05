@@ -96,7 +96,7 @@ def embed_news(articles: list[News]) -> list[list[float]]:
                 "model": EMBEDDING_MODEL,
                 "input": texts,
                 "options": {"num_ctx": EMBEDDING_NUM_CTX},
-                "truncate": False,
+                "truncate": True,
             },
             timeout=EMBEDDING_TIMEOUT,
             allow_redirects=False,

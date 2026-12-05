@@ -3,3 +3,4 @@ langchain-openai
 tavily-python
 python-dotenv
 langgraph
+streamlit

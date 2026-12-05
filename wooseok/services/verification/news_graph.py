@@ -49,13 +49,13 @@ def verify_claim_node(state: ClaimState) -> dict:
         claim_graph = get_claim_graph()
         result = claim_graph.invoke({"claim": state["claim"]})
         claim_result = result["claim_result"]
-    except Exception as error:
+    except Exception:
         claim = state["claim"]
         claim_result = ClaimVerificationResult(
             claim_id=claim.claim_id,
             claim=claim.claim,
             status="unverified",
-            reason=f"주장 검증 중 오류가 발생했습니다: {error}",
+            reason="주장 검증 중 시스템 오류가 발생했습니다.",
             evidences=[],
         )
 

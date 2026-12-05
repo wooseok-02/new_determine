@@ -1,6 +1,7 @@
 """뉴스 추천, 예약 브리핑과 검증을 연결하는 Streamlit 진입점."""
 
 import sys
+from collections import Counter
 from datetime import datetime, time, timedelta
 from functools import partial
 from pathlib import Path
@@ -24,10 +25,59 @@ from taegu.recommendation.pipeline import recommend_categories
 from taegu.schemas.news import News
 
 from schemas.news import News as BNews
+from schemas.verification import NewsVerificationResult
+from services.news_service import get_or_verify_news
 from services.store import MemoryStore
-from wooseok.app import render_archive, render_news_detail
 
 PAGES = ("뉴스 브리핑", "사용자 설정", "알림", "보관함", "개발자 모드")
+VERDICTS = {
+    "supported": ("근거로 확인", "green"),
+    "contradicted": ("근거와 불일치", "red"),
+    "unverified": ("확인 불가", "orange"),
+}
+
+EDITORIAL_STYLE = """
+<style>
+[data-testid="stAppViewContainer"] {
+    --brief-ink: light-dark(#24211D, #F5F2E9);
+    --brief-accent: light-dark(#8C2929, #E5A19A);
+    --brief-rule: light-dark(#D6D3D1, #45423D);
+    background-color: light-dark(#FAF8F2, #151514);
+}
+[data-testid="stMainBlockContainer"] {
+    max-width: 86rem;
+    padding-top: 3.75rem;
+    padding-bottom: 4rem;
+}
+.st-key-masthead {
+    border-top: 4px solid var(--brief-accent, #8C2929);
+    border-bottom: 1px solid var(--brief-rule, currentColor);
+    padding: .65rem 0 1rem;
+    margin-bottom: .75rem;
+}
+.st-key-masthead h1 {
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    line-height: 1;
+    letter-spacing: -.055em;
+}
+.st-key-masthead h1, [data-testid="stMain"] h2, [data-testid="stMain"] h3,
+[class*="st-key-headline_"] [data-testid="stText"] {
+    font-family: Georgia, "Noto Serif KR", "Batang", serif;
+    color: var(--brief-ink, currentColor);
+}
+[class*="st-key-headline_"] [data-testid="stText"] {
+    font-size: 1.2rem;
+    line-height: 1.4;
+    font-weight: 700;
+}
+.st-key-top_story [class*="st-key-headline_"] [data-testid="stText"],
+.st-key-headline_detail [data-testid="stText"] {
+    font-size: clamp(1.75rem, 3.8vw, 3.1rem);
+    line-height: 1.2;
+}
+.st-key-body [data-testid="stText"] { line-height: 1.8; }
+</style>
+"""
 
 
 def recommend_and_store(
@@ -116,47 +166,191 @@ def _render_settings(scheduler: BriefingScheduler) -> None:
     if next_run is None:
         st.info("등록된 브리핑 예약이 없습니다.")
     else:
-        st.write(f"다음 브리핑 {next_run:%Y-%m-%d %H:%M} KST")
+        st.metric("다음 브리핑 · KST", f"{next_run:%Y-%m-%d %H:%M}")
     st.button("예약 취소", on_click=scheduler.cancel, disabled=next_run is None)
 
 
-def _render_briefings(store: BriefingStore) -> None:
+def _render_briefings(
+    store: BriefingStore, scheduler: BriefingScheduler
+) -> None:
     briefings = store.list_briefings()
+    latest = briefings[0] if briefings else None
+    recent_at = cast(datetime, latest["scheduled_at"]) if latest else None
+    recent_articles = cast(list[News], latest["articles"]) if latest else []
+    next_at = scheduler.get_next_run_time()
+    recent, articles, alerts, upcoming = st.columns(4)
+    recent.metric("최근 브리핑 · KST", _short_time(recent_at))
+    articles.metric("최근 추천 기사", len(recent_articles))
+    alerts.metric("읽지 않은 알림", store.unread_count())
+    upcoming.metric("다음 브리핑 · KST", _short_time(next_at))
+    st.divider()
     if not briefings:
         st.info("저장된 뉴스 브리핑이 없습니다.")
-    for briefing in briefings:
-        scheduled_at = cast(datetime, briefing["scheduled_at"])
-        articles = cast(list[News], briefing["articles"])
-        with st.container(border=True):
-            reserved_at = scheduled_at.astimezone(KST)
-            st.subheader(f"{reserved_at:%Y-%m-%d %H:%M} KST 브리핑")
-            if not articles:
-                st.info("이 브리핑에는 추천 기사가 없습니다.")
-                continue
+        return
 
-            groups: dict[NewsCategory, list[News]] = {}
-            for news in articles:
-                groups.setdefault(news.category, []).append(news)
+    current, history = st.tabs(("최근 브리핑", "이전 브리핑"))
+    with current:
+        _render_issue(briefings[0], front_page=True)
+    with history:
+        if len(briefings) == 1:
+            st.info("이전 브리핑이 없습니다.")
+        for briefing in briefings[1:]:
+            _render_issue(briefing, front_page=False)
 
-            for category, group in groups.items():
-                st.markdown(f"#### {CATEGORY_LABELS[category]}")
-                for news in group:
-                    published_at = news.published_at.astimezone(KST)
-                    timestamp = f"{published_at:%Y-%m-%d %H:%M} KST"
-                    st.text(news.title)
-                    st.text(f"{news.source} · {timestamp}")
-                    with st.expander("기사 본문", expanded=False):
-                        st.text(news.content)
-                    st.link_button("원문 보기", news.url)
-                    st.button(
-                        "상세 보기",
-                        key=(
-                            f"briefing_{scheduled_at.isoformat()}_"
-                            f"{category.value}_{news.news_id}"
-                        ),
-                        on_click=_open_detail,
-                        args=(news.news_id,),
+
+def _short_time(value: datetime | None) -> str:
+    return f"{value.astimezone(KST):%m.%d %H:%M}" if value else "—"
+
+
+def _article_metadata(news: News | BNews) -> str:
+    published_at = news.published_at.astimezone(KST)
+    return f"{news.source} · {published_at:%Y-%m-%d %H:%M} KST"
+
+
+def _render_article(news: News, scheduled_at: datetime) -> None:
+    key = f"{scheduled_at.isoformat()}_{news.category.value}_{news.news_id}"
+    with st.container(key=f"headline_{key}"):
+        st.text(news.title)
+    st.text(_article_metadata(news))
+    preview = " ".join(news.content.split())
+    st.text(preview[:180] + ("…" if len(preview) > 180 else ""))
+    with st.expander("기사 본문"):
+        st.text(news.content)
+    original, detail = st.columns(2)
+    original.link_button("원문 보기", news.url)
+    detail.button(
+        "상세 보기", key=f"briefing_{key}", on_click=_open_detail,
+        args=(news.news_id,),
+    )
+
+
+def _render_issue(
+    briefing: dict[str, datetime | list[News] | bool], *, front_page: bool
+) -> None:
+    scheduled_at = cast(datetime, briefing["scheduled_at"])
+    articles = cast(list[News], briefing["articles"])
+    st.subheader(f"{scheduled_at.astimezone(KST):%Y-%m-%d %H:%M} KST")
+    if not articles:
+        st.info("이 브리핑에는 추천 기사가 없습니다.")
+        return
+    if front_page:
+        lead = articles[0]
+        with st.container(key="top_story"):
+            label = CATEGORY_LABELS[lead.category]
+            st.badge(f"TOP STORY · {label}", color="red")
+            _render_article(lead, scheduled_at)
+        articles = articles[1:]
+
+    groups: dict[NewsCategory, list[News]] = {}
+    for news in articles:
+        groups.setdefault(news.category, []).append(news)
+    for category, group in groups.items():
+        st.divider()
+        st.markdown(f"#### {CATEGORY_LABELS[category]}")
+        if len(group) == 1:
+            _render_article(group[0], scheduled_at)
+        else:
+            for start in range(0, len(group), 2):
+                for column, news in zip(st.columns(2), group[start:start + 2]):
+                    with column:
+                        _render_article(news, scheduled_at)
+
+
+def _render_insights(result: NewsVerificationResult | None) -> None:
+    st.divider()
+    st.subheader("검증 인사이트")
+    if result is None:
+        st.info("저장된 검증 결과가 없습니다. 검증 결과 보기 버튼을 눌러 주세요.")
+        return
+
+    claims = result.claim_results
+    counts = Counter(claim.status for claim in claims)
+    total, *metrics = st.columns(4)
+    total.metric("전체 추출 주장", len(claims))
+    for column, (status, (label, _)) in zip(metrics, VERDICTS.items()):
+        column.metric(label, counts[status])
+    if not claims:
+        st.info("검증할 주장이 없습니다.")
+        return
+
+    st.markdown("#### 판정 분포")
+    for status, (label, _) in VERDICTS.items():
+        count = counts[status]
+        st.progress(count / len(claims), text=f"{label} · {count}건")
+
+    for number, claim in enumerate(claims, start=1):
+        st.divider()
+        st.markdown(f"#### 주장 {number:02d}")
+        st.text(claim.claim)
+        label, color = VERDICTS[claim.status]
+        st.badge(label, color=color)
+        if claim.status == "contradicted":
+            st.caption("제공된 근거와 이 주장이 상충한다는 뜻이며, 뉴스 전체가 허위라는 뜻은 아닙니다.")
+        st.text(claim.reason)
+        if claim.evidences:
+            with st.expander(f"근거 자료 {len(claim.evidences)}건"):
+                for index, evidence in enumerate(claim.evidences, start=1):
+                    st.text(evidence.title)
+                    st.text(evidence.source)
+                    st.text(evidence.quote)
+                    st.link_button(
+                        "근거 원문 보기", evidence.url,
+                        key=f"evidence_{claim.claim_id}_{index}",
                     )
+
+
+def _render_detail(store: MemoryStore, news_id: str) -> None:
+    news = store.get_news(news_id)
+    if news is None:
+        st.warning("뉴스를 찾을 수 없습니다.")
+        return
+    article, actions = st.columns([3, 1], gap="large")
+    with article:
+        category = NewsCategory(news.category.value)
+        st.badge(CATEGORY_LABELS[category], color="gray")
+        with st.container(key="headline_detail"):
+            st.text(news.title)
+        st.text(_article_metadata(news))
+        st.divider()
+        with st.container(key="body"):
+            st.text(news.content)
+    with actions:
+        st.link_button("원문 기사 보기", news.url, width="stretch")
+        if st.button("보관함에 저장", key=f"save_{news_id}", width="stretch"):
+            if store.save_bookmark(news_id):
+                st.success("보관함에 저장했습니다.")
+            else:
+                st.info("이미 보관함에 저장된 뉴스입니다.")
+        result = store.get_result(news_id)
+        if result is None and st.button(
+            "검증 결과 보기", key=f"verify_{news_id}", type="primary",
+            width="stretch",
+        ):
+            try:
+                with st.spinner("기사의 주장과 근거를 검증하고 있습니다."):
+                    result = get_or_verify_news(news_id, store)
+            except Exception:
+                st.error("검증에 실패했습니다. 잠시 후 다시 시도해 주세요.")
+    _render_insights(result)
+
+
+def _render_archive(store: MemoryStore) -> None:
+    articles = store.list_bookmarks()
+    if not articles:
+        st.info("저장한 뉴스가 없습니다.")
+    for news in articles:
+        text, action = st.columns([4, 1])
+        with text:
+            category = NewsCategory(news.category.value)
+            st.badge(CATEGORY_LABELS[category], color="gray")
+            with st.container(key=f"headline_archive_{news.news_id}"):
+                st.text(news.title)
+            st.text(_article_metadata(news))
+        action.button(
+            "상세 보기", key=f"archive_{news.news_id}",
+            on_click=_open_detail, args=(news.news_id,),
+        )
+        st.divider()
 
 
 def _render_notifications(store: BriefingStore) -> None:
@@ -167,22 +361,27 @@ def _render_notifications(store: BriefingStore) -> None:
     for notification in notifications:
         scheduled_at = cast(datetime, notification["scheduled_at"])
         reserved_at = scheduled_at.astimezone(KST)
-        with st.container(border=True):
-            st.write(f"브리핑 완료 · 예약 {reserved_at:%Y-%m-%d %H:%M} KST")
+        message, action = st.columns([4, 1])
+        with message:
+            st.markdown("**브리핑 완료**")
+            st.text(f"예약 시각 {reserved_at:%Y-%m-%d %H:%M} KST")
+        with action:
             st.button(
                 "읽음 처리",
                 key=f"read_briefing_{scheduled_at.isoformat()}",
                 on_click=store.mark_read,
                 args=(scheduled_at,),
             )
+        st.divider()
 
 
 def _render_developer_mode() -> None:
+    model, dimensions, context, threshold = st.columns(4)
+    model.metric("임베딩 모델명", config.EMBEDDING_MODEL)
+    dimensions.metric("임베딩 차원", config.EMBEDDING_DIMENSION)
+    context.metric("num_ctx", config.EMBEDDING_NUM_CTX)
+    threshold.metric("군집화 유사도 임계값", config.SIMILARITY_THRESHOLD)
     settings = {
-        "임베딩 모델명": config.EMBEDDING_MODEL,
-        "임베딩 차원": config.EMBEDDING_DIMENSION,
-        "num_ctx": config.EMBEDDING_NUM_CTX,
-        "군집화 유사도 임계값": config.SIMILARITY_THRESHOLD,
         "보도량 가중치": config.ARTICLE_COUNT_WEIGHT,
         "언론사 다양성 가중치": config.SOURCE_COUNT_WEIGHT,
         "최신성 가중치": config.RECENCY_WEIGHT,
@@ -196,12 +395,16 @@ def _render_developer_mode() -> None:
         ],
         hide_index=True,
     )
-    st.info("군집화 및 추천 성능은 미평가 상태입니다.")
+    st.info("군집화 및 추천 성능 평가 결과는 이 화면에 연동되어 있지 않습니다.")
 
 
 def main() -> None:
-    st.set_page_config(page_title=TITLE)
-    st.title(TITLE)
+    st.set_page_config(page_title=f"THE DAILY BRIEF · {TITLE}", layout="wide")
+    st.html(EDITORIAL_STYLE)
+    with st.container(key="masthead"):
+        st.caption(f"{datetime.now(KST):%Y-%m-%d} · KST")
+        st.title("THE DAILY BRIEF")
+        st.text(TITLE)
     page = st.sidebar.radio(
         "메뉴", PAGES, key="integration_menu", on_change=_close_detail
     )
@@ -210,19 +413,18 @@ def main() -> None:
     # 사이드바 선택은 B의 기사 상세 상태와 분리한다.
     if st.session_state.get("page") == "detail":
         st.button(f"{page}으로 돌아가기", on_click=_close_detail)
-        render_news_detail(st, news, st.session_state["news_id"])
-        return
-    if page == "보관함":
-        render_archive(st, news)
+        _render_detail(news, st.session_state["news_id"])
         return
 
     st.header(page)
     if page == "뉴스 브리핑":
-        _render_briefings(briefings)
+        _render_briefings(briefings, scheduler)
     elif page == "사용자 설정":
         _render_settings(scheduler)
     elif page == "알림":
         _render_notifications(briefings)
+    elif page == "보관함":
+        _render_archive(news)
     else:
         _render_developer_mode()
 

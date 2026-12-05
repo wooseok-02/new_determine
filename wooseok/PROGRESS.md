@@ -36,3 +36,10 @@
 - 기존 `test_retry_policy.py`, `test_state.py`, `test_schema.py`, `test_evidence_processor.py`, `test_verification_validator.py`, `test_result_builder.py`, `test_nodes.py`, `test_claim_graph.py`, `test_news_graph.py`와 추가 오프라인 단위 함수 11개 통과. `taegu.test_collector_unit`, `taegu.test_normalizer_unit`: 37개 통과. 새 파일의 컴파일 검사 통과.
 - Streamlit 1.68.0을 임시 경로에 설치해 `AppTest`로 목록→상세→보관함 저장→보관함 상세→기존 인사이트 흐름을 실행했고 예외가 없었다. 기본 뉴스 가상환경에는 Streamlit이 아직 설치되지 않았다.
 - 실제 GNews/OpenAI/Tavily API 종단 간 호출, 브라우저 수동 확인은 수행하지 않았다. 팀 공용 저장소가 별도로 있는지, 사용자별 보관함 식별 계약이 있는지는 미확인이다. 현재 보관함은 서버 프로세스 전체에 공유되고 재시작 시 사라진다.
+
+## 2026-12-05 작업 21~25 탐색 평가
+
+- 사용자 요청으로 5단계 평가를 시작했다. FEVER 공식 개발 데이터에서 정답 라벨이 있는 30건을 재현 가능한 방식으로 선정하고, 평가 도구·테스트를 `evaluation/`과 `test_evaluation.py`에 추가했다.
+- 실제 OpenAI·Tavily를 사용해 23/30건을 실행했다. 사용자의 “적당히 해줘” 요청에 맞춰 남은 반복 실행을 중단했다. 완료된 23건의 정확도 65.2%, Macro F1 0.588, 인용 원문·메타데이터 일치 52/52, 평균 57.11초, 95백분위 99.93초, Tavily 검색 52회, 공개 표준 요금 환산치 약 $0.6721. 청구액은 아니다.
+- 동일한 9건에서 프롬프트 보강 + 검색 후보 8건 실험을 완료했다. 정확도는 양쪽 66.7%로 같고 개선 2건·악화 2건이 있어 운영 설정을 변경하지 않았다. 프롬프트 단독 실험은 2건에서 중단했으며 결론에 사용하지 않았다.
+- FEVER는 영어 주장과 2017년 위키백과 기준 라벨이므로 한국어 뉴스 서비스의 실제 정확도라고 주장하지 않는다. 의미적 인용 적절성, 전체 30건, 반복 실행, 실제 청구액은 미확인이다. 상세 수치와 출처는 `evaluation/REPORT.md`.

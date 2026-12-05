@@ -1,0 +1,244 @@
+[
+  {
+    "split": "tuning",
+    "category": "technology",
+    "start_at": "2026-12-01T00:00:00Z",
+    "end_at": "2026-12-05T00:00:00Z",
+    "articles": [
+      {
+        "news_id": "tune-01",
+        "category": "technology",
+        "title": "새결시, 모람초 통학로에 보행 신호 보조 장치 시범 설치",
+        "content": "새결시는 모람초 정문 앞 횡단보도 두 곳에서 바닥 표시등과 음성 안내를 결합한 보행 신호 보조 장치를 시범 운영한다고 밝혔다. 안내기는 보행 신호가 바뀌면 표시등으로 이를 알리고, 신호를 기다리는 어린이가 차도로 나가지 않도록 정지 안내를 내보낸다. 시는 한 달간 등하교 시간대 작동 기록과 현장 의견을 모으기로 했다.",
+        "source_id": "tune-source-01",
+        "source": "새결생활기술지",
+        "published_at": "2026-12-01T02:10:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-01"
+      },
+      {
+        "news_id": "tune-02",
+        "category": "technology",
+        "title": "온빛시 중앙역, 환승 통로 음성 유도 장치 시험",
+        "content": "온빛도시철도는 중앙역 2번 환승 통로에서 시각장애인을 위한 음성 유도 장치를 2주간 시험한다. 이용자가 안내 버튼을 누르면 장치가 승강장과 엘리베이터 방향을 차례로 알려 준다. 역무원은 출퇴근 혼잡 시간에도 안내가 들리는지 살피고 안내 문구를 조정할 예정이다.",
+        "source_id": "tune-source-03",
+        "source": "온빛이동리뷰",
+        "published_at": "2026-12-01T04:20:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-02"
+      },
+      {
+        "news_id": "tune-03",
+        "category": "technology",
+        "title": "솔담군 응급 이송 접수 전산 장애, 50분 만에 복구",
+        "content": "솔담군의 의료기관 세 곳에서 구급차 도착 예정 정보를 받는 전산 연동이 2일 오후 3시 10분부터 약 50분 동안 중단됐다. 해당 기관은 전화로 접수를 이어 갔지만 도착 예정 정보를 확인하는 데 평소보다 시간이 걸렸다. 군은 오후 4시 연동을 복구했고 접수 지연 건수를 확인하고 있다.",
+        "source_id": "tune-source-04",
+        "source": "솔담현장뉴스",
+        "published_at": "2026-12-02T08:20:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-03"
+      },
+      {
+        "news_id": "tune-04",
+        "category": "technology",
+        "title": "다솔권, 마을버스 12개 노선 도착 정보 개방",
+        "content": "다솔권 교통정보센터가 공개 데이터에 마을버스 12개 노선의 도착 예정 시각을 추가했다. 기존에는 간선버스만 조회할 수 있었지만 이제는 민간 지도 앱과 정류장 안내 서비스도 같은 자료를 받아 쓸 수 있다. 센터는 차량 통신이 끊긴 구간에는 예정 시각이 표시되지 않을 수 있다고 설명했다.",
+        "source_id": "tune-source-06",
+        "source": "다솔교통통신",
+        "published_at": "2026-12-02T02:15:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-04"
+      },
+      {
+        "news_id": "tune-05",
+        "category": "technology",
+        "title": "모람초 앞 두 횡단보도에 바닥 신호등과 음성 안내",
+        "content": "새결시 모람초 통학로에 설치된 보행 신호 보조 장치가 이번 주부터 작동하고 있다. 학교 정문을 마주한 두 횡단보도에서 바닥 표시등과 음성 안내를 함께 사용하는 시범사업이다. 등교를 돕던 학부모들은 표시등은 보기 쉬웠지만 사람이 몰릴 때 안내 음량은 조금 더 확인할 필요가 있다고 말했다.",
+        "source_id": "tune-source-02",
+        "source": "골목안전저널",
+        "published_at": "2026-12-03T00:40:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-05"
+      },
+      {
+        "news_id": "tune-06",
+        "category": "technology",
+        "title": "하늬군 산간 11개 마을, 재난 음성 방송 수신 범위 확대",
+        "content": "하늬군은 휴대전화 신호가 약해 재난 문자를 놓치기 쉬운 산간 마을 11곳에 새 음성 방송망을 연결했다. 종전에는 군에서 경보를 보낸 뒤 마을 담당자가 따로 방송하던 곳에 이제 군 상황실이 같은 안내를 직접 전달한다. 군은 각 마을에서 수신 시험을 마쳤으며 새 연결망은 즉시 운영된다고 밝혔다.",
+        "source_id": "tune-source-08",
+        "source": "하늬산촌소식",
+        "published_at": "2026-12-01T01:05:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-06"
+      },
+      {
+        "news_id": "tune-07",
+        "category": "technology",
+        "title": "중앙역 2번 환승 통로에서 승강장 방향을 음성으로 안내",
+        "content": "온빛시 중앙역의 음성 유도 장치 시범 운영을 이용자 모임이 현장에서 점검했다. 2번 환승 통로의 안내 버튼을 누른 참가자들은 엘리베이터까지 가는 방향을 들을 수 있었지만 층을 갈아타는 설명은 더 명확해야 한다고 전했다. 온빛도시철도는 2주 시험이 끝나면 의견을 검토한다.",
+        "source_id": "tune-source-09",
+        "source": "길찾기공공저널",
+        "published_at": "2026-12-03T06:00:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-07"
+      },
+      {
+        "news_id": "tune-08",
+        "category": "technology",
+        "title": "새결시, 모람초 보행 신호 시범 장치 첫 주 의견 수렴",
+        "content": "새결시는 모람초 정문 앞 횡단보도 두 곳에서 시범 운영 중인 보행 신호 보조 장치의 첫 주 의견을 받는다. 담당자는 바닥 표시등과 정지 음성 안내가 신호 변화와 함께 작동하는지 등하교 시간대마다 확인하고 있다고 밝혔다. 한 달간 운영한 뒤 장치 설치를 다른 통학로로 넓힐지 판단한다.",
+        "source_id": "tune-source-01",
+        "source": "새결생활기술지",
+        "published_at": "2026-12-04T05:25:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-08"
+      },
+      {
+        "news_id": "tune-09",
+        "category": "technology",
+        "title": "솔담 응급 이송 접수 중단 뒤 의료기관 세 곳 기록 점검",
+        "content": "솔담군 의료기관 세 곳이 2일 오후 50분간 응급 이송 정보를 받지 못한 일과 관련해 전화로 접수한 기록을 교차 확인하고 있다. 당시 전산 연동은 오후 4시에 복구됐다. 의료기관 협의회는 정보가 늦게 전달된 이송 사례를 확인한 뒤 장애 시 공동 연락 절차를 보완하겠다고 밝혔다.",
+        "source_id": "tune-source-05",
+        "source": "공공의료관찰",
+        "published_at": "2026-12-03T01:40:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-09"
+      },
+      {
+        "news_id": "tune-10",
+        "category": "technology",
+        "title": "지도 앱에서 다솔권 마을버스 도착 예정 시각 확인 가능",
+        "content": "다솔권 교통정보센터가 마을버스 12개 노선의 도착 정보를 공개하면서 일부 지도 앱이 해당 시각을 표시하기 시작했다. 센터가 간선버스에 한정했던 공개 범위를 마을버스로 확대한 데 따른 것이다. 버스 업체는 새 안내를 적용한 정류장에서도 실시간 표시가 정상인지 확인하고 있다.",
+        "source_id": "tune-source-07",
+        "source": "이동데이터리뷰",
+        "published_at": "2026-12-04T02:05:00Z",
+        "url": "https://example.com/evaluation/tuning/tune-10"
+      }
+    ],
+    "event_labels": {
+      "tune-01": "T01",
+      "tune-02": "T02",
+      "tune-03": "T03",
+      "tune-04": "T04",
+      "tune-05": "T01",
+      "tune-06": "T05",
+      "tune-07": "T02",
+      "tune-08": "T01",
+      "tune-09": "T03",
+      "tune-10": "T04"
+    },
+    "recommended_event_ids": ["T03", "T05", "T01"]
+  },
+  {
+    "split": "test",
+    "category": "technology",
+    "start_at": "2026-12-01T00:00:00Z",
+    "end_at": "2026-12-05T00:00:00Z",
+    "articles": [
+      {
+        "news_id": "test-01",
+        "category": "technology",
+        "title": "해온구 배송 협동조합, 전동 자전거 교체형 배터리 실증",
+        "content": "해온구의 길소리 물류협동조합이 배송용 전동 자전거 20대에 교체형 배터리를 장착하고 거점 두 곳에 교환기를 설치했다. 배송원은 실증 기간 동안 충전을 기다리는 대신 거점에서 배터리를 바꿀 수 있다. 조합은 운행 중단 시간과 교환기 이용 횟수를 이전 운영 기록과 비교할 예정이다.",
+        "source_id": "test-source-01",
+        "source": "해온물류리뷰",
+        "published_at": "2026-12-01T05:10:00Z",
+        "url": "https://example.com/evaluation/test/test-01"
+      },
+      {
+        "news_id": "test-02",
+        "category": "technology",
+        "title": "별샘시, 충전 중 발열 확인된 공공 전기자전거 180대 운행 중단",
+        "content": "별샘시는 북부권에서 대여하던 공공 전기자전거 180대의 배터리를 점검하기 위해 해당 차량 운행을 중단했다. 정기 확인 과정에서 같은 계열의 배터리 일부가 충전 중 과열되는 현상이 발견됐다. 운영사는 해당 차량을 회수하고 배터리를 교체할 때까지 일반 자전거를 일부 거치대에 추가로 배치한다.",
+        "source_id": "test-source-02",
+        "source": "별샘이동신문",
+        "published_at": "2026-12-02T00:35:00Z",
+        "url": "https://example.com/evaluation/test/test-02"
+      },
+      {
+        "news_id": "test-03",
+        "category": "technology",
+        "title": "푸른결시 보건소 예방접종 예약, 화면 읽기 도구로도 가능",
+        "content": "푸른결시가 보건소 예방접종 예약 사이트의 입력 항목과 확인 버튼을 화면 읽기 도구로 사용할 수 있도록 개선했다. 글자 크기를 키워도 예약 화면의 버튼이 가려지지 않도록 배치를 바꿨으며, 지역 보건소 세 곳의 예약에 개편 페이지를 적용했다. 전화 예약은 이전과 같은 방식으로 운영된다.",
+        "source_id": "test-source-04",
+        "source": "푸른결시민저널",
+        "published_at": "2026-12-02T03:20:00Z",
+        "url": "https://example.com/evaluation/test/test-03"
+      },
+      {
+        "news_id": "test-04",
+        "category": "technology",
+        "title": "가람빛항, 방파제 해양 센서 관측 데이터 공개",
+        "content": "가람빛항 연구팀이 방파제 주변 세 지점의 파고와 수온을 기록한 센서 자료를 공개했다. 교육기관과 지역 연구자는 시간대별 변화를 내려받아 수업과 해양 환경 연구에 활용할 수 있다. 연구팀은 고장으로 관측이 끊긴 시간대는 자료에 공란으로 표시한다고 설명했다.",
+        "source_id": "test-source-06",
+        "source": "가람빛해양소식",
+        "published_at": "2026-12-02T09:00:00Z",
+        "url": "https://example.com/evaluation/test/test-04"
+      },
+      {
+        "news_id": "test-05",
+        "category": "technology",
+        "title": "다온시 공공 임대료 결제 장애, 납부 기한 사흘 연장",
+        "content": "다온시 공공 임대주택의 모바일 임대료 납부 창구가 2일 결제 오류로 일시 중단돼 이용자들이 납부 완료 여부를 확인하지 못했다. 시는 온라인 납부와 창구 납부의 기한을 모두 사흘 연장하고 연장 기간에는 연체료를 부과하지 않겠다고 밝혔다. 주택 담당 부서는 이미 결제를 시도한 이용자의 중복 납부 여부를 확인하고 있다.",
+        "source_id": "test-source-07",
+        "source": "다온주거통신",
+        "published_at": "2026-12-02T07:45:00Z",
+        "url": "https://example.com/evaluation/test/test-05"
+      },
+      {
+        "news_id": "test-06",
+        "category": "technology",
+        "title": "별샘 북부권 공공 전기자전거 회수에 일반 자전거 추가 배치",
+        "content": "별샘시가 충전 과정에서 발생한 발열 문제를 조사하기 위해 북부권 공공 전기자전거 180대를 회수하고 있다. 이날 일부 대여소에는 공공 일반 자전거가 추가 배치됐다. 운영사는 점검 결과에 따라 회수 차량의 배터리를 바꾸고, 차량별 재투입 일정은 다시 공지할 계획이라고 전했다.",
+        "source_id": "test-source-03",
+        "source": "공공이동안전지",
+        "published_at": "2026-12-03T01:40:00Z",
+        "url": "https://example.com/evaluation/test/test-06"
+      },
+      {
+        "news_id": "test-07",
+        "category": "technology",
+        "title": "푸른결시 예방접종 예약 개편, 키보드 탐색으로 입력 완료",
+        "content": "푸른결시의 장애인 이용자 모임이 개편된 보건소 예방접종 예약 사이트에서 화면 읽기 도구와 키보드로 예약을 마쳤다. 해당 변경은 시내 보건소 세 곳에 공통 적용됐다. 모임은 글자 확대 상태에서도 화면을 이용할 수 있었다며 다음 점검에서는 안내 문구가 들리는 순서를 살펴보자고 제안했다.",
+        "source_id": "test-source-05",
+        "source": "접근생활리뷰",
+        "published_at": "2026-12-03T03:10:00Z",
+        "url": "https://example.com/evaluation/test/test-07"
+      },
+      {
+        "news_id": "test-08",
+        "category": "technology",
+        "title": "해온구 배송용 전동 자전거 배터리 교환 거점 시험 가동",
+        "content": "해온구에서 길소리 물류협동조합의 교체형 배터리 실증이 시작됐다. 실증에는 배송용 전동 자전거 20대와 배터리 교환 거점 두 곳이 참여한다. 조합은 배송원이 거점에서 배터리를 바꿨을 때 기존 충전 방식보다 실제 휴차 시간이 줄어드는지 확인하고 있다.",
+        "source_id": "test-source-08",
+        "source": "도시배송저널",
+        "published_at": "2026-12-03T05:50:00Z",
+        "url": "https://example.com/evaluation/test/test-08"
+      },
+      {
+        "news_id": "test-09",
+        "category": "technology",
+        "title": "가람빛항 방파제 관측값, 지역 학교 해양 수업 자료로",
+        "content": "가람빛항 연구팀이 방파제 주변 세 지점에서 측정한 파고와 수온 자료를 지역 학교가 수업에 쓰기 시작했다. 학생들은 연구팀이 공개한 시간대별 관측 자료로 바람이 강한 날과 잔잔한 날의 파고 변화를 비교한다. 교사는 센서 수신이 중단돼 공란으로 남은 구간도 함께 표시해 자료 해석에 활용했다고 말했다.",
+        "source_id": "test-source-09",
+        "source": "연안교육통신",
+        "published_at": "2026-12-04T02:30:00Z",
+        "url": "https://example.com/evaluation/test/test-09"
+      },
+      {
+        "news_id": "test-10",
+        "category": "technology",
+        "title": "별샘시 회수 전기자전거 배터리 교체 준비, 운행 중단 유지",
+        "content": "별샘시 운영사는 충전 중 발열이 확인돼 운행을 멈춘 북부권 공공 전기자전거 180대의 배터리 교체를 준비하고 있다. 회수 차량은 안전 점검을 통과한 뒤 순서대로 재배치된다. 시는 해당 차량을 이용할 수 없는 동안 일부 대여소에 배치한 일반 자전거를 계속 운영한다고 밝혔다.",
+        "source_id": "test-source-02",
+        "source": "별샘이동신문",
+        "published_at": "2026-12-04T09:25:00Z",
+        "url": "https://example.com/evaluation/test/test-10"
+      }
+    ],
+    "event_labels": {
+      "test-01": "E02",
+      "test-02": "E01",
+      "test-03": "E03",
+      "test-04": "E04",
+      "test-05": "E05",
+      "test-06": "E01",
+      "test-07": "E03",
+      "test-08": "E02",
+      "test-09": "E04",
+      "test-10": "E01"
+    },
+    "recommended_event_ids": ["E05", "E01", "E03"]
+  }
+]

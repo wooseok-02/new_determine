@@ -41,3 +41,17 @@ class ValidationResult(BaseModel):
 class VerificationResult(BaseModel):
     news_id: str
     claims: list[ClaimVerification]
+
+class VerifiedEvidence(BaseModel):
+    evidence_id: str
+    title: str
+    url: str
+    source: str
+    quote: str
+
+class ClaimVerificationResult(BaseModel):
+    claim_id: str
+    claim: str
+    status: VerificationStatus
+    reason: str
+    evidences: list[VerifiedEvidence]

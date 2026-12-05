@@ -29,13 +29,13 @@
 - [O] LLM 및 Tavily API 환경 설정
 
 ## 2단계 — 핵심 AI 함수 구현
-- [ ] 검증 주장 추출
-- [ ] 검색 쿼리 생성
-- [ ] Function Calling 및 Tavily 검색
-- [ ] 근거 데이터 정제
-- [ ] RAG 기반 LLM 검증
-- [ ] 규칙 기반 유효성 검사
-- [ ] 최종 검증 결과 구성
+- [O] 검증 주장 추출
+- [O] 검색 쿼리 생성
+- [O] Function Calling 및 Tavily 검색
+- [O] 근거 데이터 정제
+- [O] RAG 기반 LLM 검증
+- [O] 규칙 기반 유효성 검사
+- [O] 최종 검증 결과 구성
 
 ## 3단계 — LangGraph 통합
 - [ ] Node 구현

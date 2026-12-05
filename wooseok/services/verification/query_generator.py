@@ -22,7 +22,7 @@ REQUIRED_PURPOSES = ("support", "refute")
 
 
 # 1. 프롬프트 구성
-def build_query_prompt(claim: Claim) -> list:
+def build_query_prompt(claim: Claim, previous_queries: list[str] | None = None) -> list:
 
     system_prompt = PROMPT_PATH.read_text(
         encoding="utf-8"
@@ -30,6 +30,7 @@ def build_query_prompt(claim: Claim) -> list:
 
     claim_data = {
         "claim": claim.claim,
+        "previous_queries": previous_queries or [],
     }
 
     return [
@@ -46,6 +47,7 @@ def build_query_prompt(claim: Claim) -> list:
 # 2. LLM 기반 검색 쿼리 생성
 def generate_queries(
     claim: Claim,
+    previous_queries: list[str] | None = None,
 ) -> QueryGenerationResult:
 
     llm = get_llm()
@@ -55,7 +57,7 @@ def generate_queries(
         method="json_schema",
     )
 
-    messages = build_query_prompt(claim)
+    messages = build_query_prompt(claim, previous_queries)
 
     result = structured_llm.invoke(messages)
 
@@ -113,9 +115,13 @@ def validate_queries(
 # 4. 검색 쿼리 생성 전체 실행
 def run_query_generation(
     claim: Claim,
+    previous_queries: list[str] | None = None,
 ) -> list[SearchQuery]:
 
-    generation_result = generate_queries(claim)
+    if previous_queries is None:
+        generation_result = generate_queries(claim)
+    else:
+        generation_result = generate_queries(claim, previous_queries)
 
     validated_queries = validate_queries(
         generation_result.queries

@@ -22,6 +22,7 @@ PROMPT_PATH = BASE_DIR / "prompts" / "claim_verification.txt"
 def build_verification_prompt(
     claim: Claim,
     evidences: list[Evidence],
+    validation_errors: list[str] | None = None,
 ) -> list:
 
     system_prompt = PROMPT_PATH.read_text(
@@ -34,6 +35,7 @@ def build_verification_prompt(
             evidence.model_dump(mode="json")
             for evidence in evidences
         ],
+        "previous_validation_errors": validation_errors or [],
     }
 
     return [
@@ -51,6 +53,7 @@ def build_verification_prompt(
 def verify_claim(
     claim: Claim,
     evidences: list[Evidence],
+    validation_errors: list[str] | None = None,
 ) -> LLMVerificationResult:
 
     llm = get_llm()
@@ -63,6 +66,7 @@ def verify_claim(
     messages = build_verification_prompt(
         claim,
         evidences,
+        validation_errors,
     )
 
     result = structured_llm.invoke(messages)
@@ -89,12 +93,12 @@ def create_unverifiable_result() -> LLMVerificationResult:
 def run_claim_verification(
     claim: Claim,
     evidences: list[Evidence],
+    validation_errors: list[str] | None = None,
 ) -> LLMVerificationResult:
 
     if not evidences:
         return create_unverifiable_result()
 
-    return verify_claim(
-        claim,
-        evidences,
-    )
+    if validation_errors is None:
+        return verify_claim(claim, evidences)
+    return verify_claim(claim, evidences, validation_errors)

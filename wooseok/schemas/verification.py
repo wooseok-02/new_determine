@@ -55,3 +55,8 @@ class ClaimVerificationResult(BaseModel):
     status: VerificationStatus
     reason: str
     evidences: list[VerifiedEvidence]
+
+class NewsVerificationResult(BaseModel):
+    news_id: str
+    title: str
+    claim_results: list[ClaimVerificationResult]

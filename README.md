@@ -165,6 +165,8 @@ Streamlit Community Cloud
 
 https://the-daily-brief.streamlit.app/
 
+현재 허용된 이메일만 들어갈 수 있습니다.
+
 ## 9. 한계점 및 향후 개선 방향
 
 - 뉴스 중요도 평가 및 추천 정확도 개선
